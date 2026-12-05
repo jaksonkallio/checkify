@@ -22,6 +22,14 @@ See [CONFIGURATION](docs/CONFIGURATION.md) for detailed configuration instructio
 - `evaluate-once <check-name>` - Run a specific check once
 - `validate` - Validate configuration file
 
+## Nix
+
+The repository is a flake. `nix run github:jaksonkallio/checkify -- evaluator` runs checkify against `config.yaml` in the current directory, and `nix profile install github:jaksonkallio/checkify` installs it. Append a tag to pin a release, as in `github:jaksonkallio/checkify/<tag>`; only tags cut after the flake was added carry one.
+
+To use it from a NixOS configuration, add the flake as an input and either take `packages.<system>.default` or apply `overlays.default` to get `pkgs.checkify`. `lib.checkify pkgs` builds it against your own nixpkgs instead of the one this flake pins.
+
+`nix develop` opens a shell with Go, gopls, golangci-lint and make, and `nix flake check` builds the package, runs the tests and checks gofmt. When go.mod or go.sum changes, `vendorHash` in `flake.nix` must change too: the build fails with a hash mismatch, and the `got:` value in that error is the new hash.
+
 ## Contributing
 
 See [CONTRIBUTING](docs/CONTRIBUTING.md) for details.

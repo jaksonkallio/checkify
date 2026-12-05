@@ -39,3 +39,19 @@ jobs:
 
       - name: Run tests
         run: go test -race -v ./...
+
+  nix:
+    name: Nix Flake Check
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      # Builds the package, which runs the tests, and checks gofmt. Mostly here to catch a stale `vendorHash` in `flake.nix`: every go.mod or go.sum change, including each Dependabot bump, invalidates it, and the Go job above cannot notice. The fix is the `got:` hash from this job's error.
+      - name: Flake check
+        run: nix flake check -L
